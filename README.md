@@ -1,129 +1,245 @@
 # Employee Leave Management System
 
-A runnable two-app Flask assignment implementation:
+[![Python](https://img.shields.io/badge/Python-3.12-blue)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.1-black)](https://flask.palletsprojects.com/)
+[![Tests](https://img.shields.io/badge/pytest-20%20passing-success)](#tests)
+[![License](https://img.shields.io/badge/license-Academic-informational)](#)
 
-- API: `http://127.0.0.1:5001`
-- Client: `http://127.0.0.1:5000`
-- Database: SQLite in development
-- Cache: Flask-Caching `SimpleCache`, 60-second TTL
+A complete two-application Flask system for submitting, reviewing and managing employee leave requests.
+
+**GitHub Repository:** https://github.com/balajisaw07/employee-leave-management-system
+
+## Applications
+
+| Application | Address | Responsibility |
+|---|---|---|
+| Flask REST API | `http://127.0.0.1:5001` | JWT authentication, database, authorization, caching and business rules |
+| Flask Client | `http://127.0.0.1:5000` | Login, sessions, Bootstrap UI and jQuery AJAX proxy |
+
+```mermaid
+flowchart LR
+    Browser -->|jQuery AJAX + CSRF| Client[Flask Client]
+    Client -->|Server-side API request + JWT| API[Flask REST API]
+    API -->|SQLAlchemy| SQLite[(SQLite Database)]
+```
+
+## Screenshots
+
+### Login
+
+![Login page](docs/screenshots/login.png)
+
+### Employee dashboard
+
+![Employee dashboard](docs/screenshots/employee-dashboard.png)
+
+### Leave request form
+
+![Leave request form](docs/screenshots/leave-request-modal.png)
+
+### Admin dashboard
+
+![Admin dashboard](docs/screenshots/admin-dashboard.png)
+
+## Features
+
+- Separate Employee and Admin roles
+- Secure password hashing with Werkzeug
+- JWT-protected REST API
+- Server-side Flask client sessions
+- Employee-owned leave request CRUD
+- Admin filtering and approve/reject decisions
+- Pending-only edits and cancellations
+- 60-second role-scoped cache with mutation invalidation
+- CSRF-protected state-changing client requests
+- Rotating structured server logs
+- 20 isolated pytest cases
 
 ## Project structure
 
 ```text
-api_app/       REST API, SQLAlchemy models, JWT auth, cache, tests
-client_app/    Browser UI, server-side sessions, AJAX proxy, tests
-pytest.ini     Root pytest configuration
+leave_management/
+├── api_app/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   ├── models.py
+│   │   └── routes/
+│   │       ├── auth.py
+│   │       └── leaves.py
+│   ├── services/
+│   ├── utils/
+│   ├── tests/
+│   ├── run.py
+│   ├── seed.py
+│   └── requirements.txt
+├── client_app/
+│   ├── app/
+│   │   ├── __init__.py
+│   │   ├── config.py
+│   │   └── routes.py
+│   ├── templates/
+│   ├── static/
+│   ├── tests/
+│   ├── run.py
+│   └── requirements.txt
+├── docs/screenshots/
+├── README.md
+└── .gitignore
 ```
 
 ## Prerequisites
 
-- Python 3.10+
-- Linux/macOS or Windows
-- A virtual environment
+- Python 3.10 or newer
+- Linux, macOS or Windows
+- `pip` and `venv`
+- Two terminal windows
 
-## Setup
-
-From the repository root:
-
-```bash
-source api_app/.venv/bin/activate
-python -m pip install -r api_app/requirements.txt
-python -m pip install -r client_app/requirements.txt
-```
-
-The API virtual environment is already created at `api_app/.venv`. To create it again:
+## Installation
 
 ```bash
+cd leave-management-system
 python3 -m venv api_app/.venv
 source api_app/.venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r api_app/requirements.txt
 python -m pip install -r client_app/requirements.txt
 ```
 
-Copy the environment examples and replace all placeholder values:
+Windows PowerShell:
+
+```powershell
+python -m venv api_app\.venv
+api_app\.venv\Scripts\Activate.ps1
+python -m pip install -r api_app\requirements.txt
+python -m pip install -r client_app\requirements.txt
+```
+
+## Environment variables
+
+Copy the examples and replace placeholders:
 
 ```bash
 cp api_app/.env.example api_app/.env
 cp client_app/.env.example client_app/.env
 ```
 
-The apps read environment variables directly. Values shown in `.env.example` are placeholders; loading dotenv requires exporting the values or using a launcher that loads files.
-
-Important environment variables:
-
-- `SECRET_KEY`: API Flask secret
-- `JWT_SECRET_KEY`: JWT signing secret
-- `DATABASE_URL`: defaults to SQLite
-- `JWT_ACCESS_TOKEN_EXPIRES`: seconds, default 3600
-- `CLIENT_SECRET_KEY`: client session secret
-- `API_BASE_URL`: API URL, default `http://127.0.0.1:5001`
-- `COOKIE_SECURE`: `1` only for HTTPS
-- `ADMIN_EMAIL`, `ADMIN_PASSWORD`: seed variables
-- `EMPLOYEE_EMAIL`, `EMPLOYEE_PASSWORD`: optional employee seed variables
-
-## Database and seed account
-
-Start from the repository root with environment variables set:
+Linux/macOS exports:
 
 ```bash
-export ADMIN_PASSWORD='choose-a-strong-local-password'
-export EMPLOYEE_PASSWORD='choose-a-strong-local-password'
+export SECRET_KEY='replace-with-a-random-secret'
+export JWT_SECRET_KEY='replace-with-a-random-jwt-secret'
+export CLIENT_SECRET_KEY='replace-with-a-random-client-secret'
+export API_BASE_URL='http://127.0.0.1:5001'
+```
+
+For Windows PowerShell:
+
+```powershell
+$env:SECRET_KEY='replace-with-a-random-secret'
+$env:JWT_SECRET_KEY='replace-with-a-random-jwt-secret'
+$env:CLIENT_SECRET_KEY='replace-with-a-random-client-secret'
+$env:API_BASE_URL='http://127.0.0.1:5001'
+```
+
+Keep `.env` files and real credentials outside Git.
+
+## Database setup and seeding
+
+Seed the database and create demo accounts:
+
+```bash
+export ADMIN_EMAIL='admin@example.com'
+export ADMIN_PASSWORD='choose-a-strong-admin-password'
+export EMPLOYEE_EMAIL='employee@example.com'
+export EMPLOYEE_PASSWORD='choose-a-strong-employee-password'
 python -m api_app.seed
 ```
 
-Set `ADMIN_EMAIL` and `EMPLOYEE_EMAIL` as needed before running the seed. Do not commit real credentials.
+The seeder creates the SQLite database and two accounts.
 
-The seed creates both SQLAlchemy tables and creates or updates the configured Admin and Employee accounts.
+Local demonstration accounts:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `Local-Admin-Change-Me-123!` |
+| Employee | `employee@example.com` | `Local-Employee-Change-Me-123!` |
+
+Change demo passwords before production use.
 
 ## Run locally
 
-Terminal 1:
+Terminal 1 - API:
 
 ```bash
 source api_app/.venv/bin/activate
 python -m api_app.run
 ```
 
-Terminal 2:
+Terminal 2 - Client:
 
 ```bash
 source api_app/.venv/bin/activate
 python -m client_app.run
 ```
 
-Open `http://127.0.0.1:5000`. Login using environment-provided seed credentials. HTTPS and Secure cookies are required for deployment; HTTP is development-only.
+Open **http://127.0.0.1:5000/login**.
 
-## REST endpoints
+> HTTP is suitable only for local classroom development. Use HTTPS and `SESSION_COOKIE_SECURE=1` in deployment.
+
+## Employee workflow
+
+1. Sign in with the Employee account.
+2. Select **New request**.
+3. Enter leave type, dates and reason.
+4. Submit through jQuery AJAX.
+5. Edit or cancel only while the request is `Pending`.
+6. Logout to clear the server-side session.
+
+## Admin workflow
+
+1. Sign in with the Admin account.
+2. View all employee requests.
+3. Filter by status.
+4. Select **Approve** or **Reject**.
+5. Add an optional administrator comment in the modal.
+6. Verify the status and comment update through AJAX.
+
+## REST API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/auth/login` | Login and receive JWT |
-| GET | `/api/auth/me` | Return current user |
-| GET | `/api/leaves` | Role-scoped list with optional status/employee filters |
-| POST | `/api/leaves` | Employee creates request |
+| POST | `/api/auth/login` | Authenticate and issue JWT |
+| GET | `/api/auth/me` | Return authenticated user |
+| GET | `/api/leaves` | List role-scoped requests |
+| POST | `/api/leaves` | Create Employee request |
 | GET | `/api/leaves/{id}` | Get owned/Admin-visible request |
-| PUT/PATCH | `/api/leaves/{id}` | Employee edits Pending request |
-| DELETE | `/api/leaves/{id}` | Employee cancels Pending request |
-| PATCH | `/api/leaves/{id}/decision` | Admin approves/rejects Pending request |
+| PUT/PATCH | `/api/leaves/{id}` | Update Pending owned request |
+| DELETE | `/api/leaves/{id}` | Cancel Pending owned request |
+| PATCH | `/api/leaves/{id}/decision` | Approve/reject Pending request |
 
-## Caching demonstration
+## Caching and invalidation
 
-Employee and Admin list keys include role and user scope. Employee lists have a 60-second TTL. `POST`, update, delete, and decision mutations call `cache.clear()`, and the next read returns database-fresh data.
+- Uses Flask-Caching `SimpleCache`.
+- Cached list TTL: 60 seconds.
+- Employee cache keys include role and Employee ID.
+- Admin cache keys include role and request filter scope.
+- Create, update, delete and decision operations clear cached reads.
 
-Verify:
-
-1. Login and load the dashboard.
-2. Observe the first list read.
-3. Create or decide a request.
-4. Refresh; the mutation invalidates cached list data and the UI receives the updated list.
+Demo: load a list, create or decide a request, then load the list again and verify fresh database data appears.
 
 ## Logging
 
-API logs use a rotating `logs/api.log`. Client logs use `logs/client.log`. Files retain 3 backups at 1 MB each. Passwords, password hashes, JWTs, session cookies, and secret keys are not logged.
+- API log: `logs/api.log`
+- Client log: `logs/client.log`
+- Rotating file size: 1 MB
+- Backup files: 3
+- Logs authentication, authorization, mutations and lifecycle events.
+- Passwords, hashes, JWTs, session cookies and secret keys are never logged.
 
 ## Tests
 
-Run all API and client tests from the repository root:
+Run the complete isolated suite:
 
 ```bash
 source api_app/.venv/bin/activate
@@ -136,13 +252,22 @@ Run concise output:
 pytest -q
 ```
 
-Tests use in-memory SQLite and isolated Flask configurations. The 20-case suite covers authentication, CRUD, validation, ownership, RBAC, decisions, caching, protected client routes, and logout.
+Tests use an isolated in-memory SQLite database and cover:
 
-## Security notes
+- Valid and invalid authentication
+- Employee and Admin roles
+- Request ownership
+- CRUD and date validation
+- Status manipulation attempts
+- Admin decisions
+- Cache invalidation
+- Protected client routes
+- Logout session clearing
 
-- Passwords use Werkzeug password hashes.
-- API authorization is enforced independently of client buttons.
-- JWT is stored only in the client server-side Flask session.
-- jQuery AJAX includes the Flask-WTF CSRF token.
-- Client and API are separate processes.
-- CORS is not enabled; the client proxies API requests server-side.
+## Submission evidence
+
+- Automated tests: 20 passing
+- Screenshots: Login, Employee, leave form and Admin views
+- API and client run on separate ports
+- JWT and access token kept out of browser JavaScript
+- API-side authorization remains authoritative

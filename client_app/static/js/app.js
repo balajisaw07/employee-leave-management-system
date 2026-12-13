@@ -99,11 +99,27 @@ $(function () {
   }
 
   function decide(id, status) {
-    const comment = window.prompt('Optional administrator comment:', '') || '';
-    $.ajax({ url: `/api/leaves/${id}/decision`, method: 'PATCH', contentType: 'application/json', data: JSON.stringify({ status, admin_comment: comment }) })
-      .done(function () { showAlert(`Request ${status.toLowerCase()}`, 'success'); loadLeaves(); })
-      .fail(function (xhr) { showAlert((xhr.responseJSON && xhr.responseJSON.error) || 'Unable to update request'); });
+    $('#decision-id').val(id);
+    $('#decision-status').val(status);
+    $('#decision-comment').val('');
+    $('#decision-submit').removeClass('btn-success btn-danger').addClass(status === 'Approved' ? 'btn-success' : 'btn-danger').text(status);
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('decision-modal')).show();
   }
+
+  $('#decision-submit').on('click', function () {
+    const id = $('#decision-id').val();
+    const status = $('#decision-status').val();
+    const comment = $('#decision-comment').val();
+    busy($(this), true);
+    $.ajax({ url: `/api/leaves/${id}/decision`, method: 'PATCH', contentType: 'application/json', data: JSON.stringify({ status, admin_comment: comment }) })
+      .done(function () {
+        bootstrap.Modal.getInstance(document.getElementById('decision-modal')).hide();
+        showAlert(`Request ${status.toLowerCase()}`, 'success');
+        loadLeaves();
+      })
+      .fail(function (xhr) { showAlert((xhr.responseJSON && xhr.responseJSON.error) || 'Unable to update request'); })
+      .always(function () { busy($('#decision-submit'), false); });
+  });
 
   $('#status-filter').on('change', loadLeaves);
   loadLeaves();

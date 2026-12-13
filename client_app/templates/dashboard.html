@@ -49,5 +49,17 @@
   </div></div>
 </div>
 
+<div class="modal fade" id="decision-modal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5">Review leave request</h2><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="decision-id">
+      <input type="hidden" id="decision-status">
+      <div class="mb-3"><label class="form-label" for="decision-comment">Administrator comment <span class="text-secondary">(optional)</span></label><textarea class="form-control" id="decision-comment" rows="3"></textarea></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-primary" id="decision-submit" type="button">Submit decision</button></div>
+  </div></div>
+</div>
+
 <script>window.USER_ROLE = {{ user.role|tojson }};</script>
 {% endblock %}
