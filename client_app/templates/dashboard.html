@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div id="alert-box" class="mb-3"></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{% if user.role == 'Admin' %}Leave requests{% else %}My leave{% endif %}</h1>
+  {% if user.role == 'Employee' %}
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#leave-modal">New request</button>
+  {% endif %}
+</div>
+{% if user.role == 'Admin' %}
+<div class="row g-2 mb-3">
+  <div class="col-md-3">
+    <select id="status-filter" class="form-select">
+      <option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Rejected</option>
+    </select>
+  </div>
+</div>
+{% else %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="metric"><span>Pending</span><strong id="pending-count">0</strong></div></div>
+  <div class="col-md-4"><div class="metric"><span>Approved</span><strong id="approved-count">0</strong></div></div>
+  <div class="col-md-4"><div class="metric"><span>Rejected</span><strong id="rejected-count">0</strong></div></div>
+</div>
+{% endif %}
+<div id="loading" class="text-secondary d-none">Loading...</div>
+<div class="table-responsive bg-white border rounded">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr>
+      {% if user.role == 'Admin' %}<th>Employee</th>{% endif %}
+      <th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Comment</th><th></th>
+    </tr></thead>
+    <tbody id="leave-table"></tbody>
+  </table>
+</div>
+
+<div class="modal fade" id="leave-modal" tabindex="-1">
+  <div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-5" id="leave-modal-title">New leave request</h2><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <form id="leave-form">
+      <input type="hidden" id="leave-id">
+      <div class="modal-body">
+        <div class="mb-3"><label class="form-label" for="leave-type">Leave type</label><input class="form-control" id="leave-type" required></div>
+        <div class="row"><div class="col-6 mb-3"><label class="form-label" for="start-date">Start date</label><input class="form-control" id="start-date" type="date" required></div><div class="col-6 mb-3"><label class="form-label" for="end-date">End date</label><input class="form-control" id="end-date" type="date" required></div></div>
+        <div><label class="form-label" for="reason">Reason</label><textarea class="form-control" id="reason" rows="3" required></textarea></div>
+      </div>
+      <div class="modal-footer"><button class="btn btn-primary" type="submit">Save request</button></div>
+    </form>
+  </div></div>
+</div>
+
+<script>window.USER_ROLE = {{ user.role|tojson }};</script>
+{% endblock %}

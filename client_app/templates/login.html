@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center login-wrap">
+  <div class="col-md-5 col-lg-4">
+    <section class="card shadow-sm">
+      <div class="card-body p-4">
+        <h1 class="h4 mb-1">Employee Leave</h1>
+        <p class="text-secondary mb-4">Sign in to manage requests</p>
+        <div id="alert-box"></div>
+        <form id="login-form">
+          <div class="mb-3">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-control" id="email" name="email" type="email" required autocomplete="username">
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="password">Password</label>
+            <input class="form-control" id="password" name="password" type="password" required autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary w-100" type="submit">Sign in</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

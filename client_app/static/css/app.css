@@ -1,0 +1,10 @@
+:root { --ink: #172033; --line: #dde3ea; --accent: #16697a; }
+body { color: var(--ink); background: #f4f7f9; font-family: Georgia, "Times New Roman", serif; }
+.navbar, .btn, .form-control, .form-select { font-family: Arial, sans-serif; }
+.bg-primary { background: #16697a !important; }
+.btn-primary { background: #16697a; border-color: #16697a; }
+.btn-primary:hover { background: #115762; border-color: #115762; }
+.login-wrap { min-height: 75vh; }
+.metric { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.metric strong { font-size: 1.6rem; }
+table td { max-width: 280px; }
